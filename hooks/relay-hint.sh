@@ -4,7 +4,13 @@ set -euo pipefail
 INPUT=$(cat)
 PROMPT=$(echo "$INPUT" | jq -r '.prompt // empty' 2>/dev/null || echo "$INPUT")
 
-if echo "$PROMPT" | grep -iqE "architect|design|review|debug|refactor|second opinion|edge case|設計|アーキテクチャ|レビュー|原因調査|リファクタ|バグ"; then
+# English keywords must start at a word boundary so that "preview" or "redesign"
+# do not match, while suffixes such as "reviewing" or "architecture" still do.
+# The boundary is ASCII-only so that a keyword right after Japanese text still matches.
+EN_KEYWORDS='(^|[^a-zA-Z0-9_])(architect|design|review|debug|refactor|second opinion|edge case)'
+JA_KEYWORDS='設計|アーキテクチャ|レビュー|原因調査|リファクタ|バグ'
+
+if echo "$PROMPT" | grep -iqE "${EN_KEYWORDS}|${JA_KEYWORDS}"; then
   cat <<'EOF'
 {
   "hookSpecificOutput": {
