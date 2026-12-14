@@ -14,10 +14,10 @@ Use this skill when exploring large areas of the repository or verifying a hypot
 
 ## Execution Steps
 
-1. Ensure the temporary directory exists:
+1. Ensure the temporary directory exists and is ignored by Git (a `.gitignore` with `*` inside it hides the whole directory without touching the project's own `.gitignore`):
 
    ```bash
-   mkdir -p .claude/tmp
+   mkdir -p .claude/tmp && { [ -f .claude/tmp/.gitignore ] || echo '*' > .claude/tmp/.gitignore; }
    ```
 
 2. Run Claude Code in non-interactive print mode (`-p`) with restricted tools:

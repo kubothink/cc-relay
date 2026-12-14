@@ -14,10 +14,10 @@ Use this skill to obtain an independent technical audit or alternative implement
 
 ## Execution Steps
 
-1. Ensure the temporary directory exists:
+1. Ensure the temporary directory exists and is ignored by Git (a `.gitignore` with `*` inside it hides the whole directory without touching the project's own `.gitignore`):
 
    ```bash
-   mkdir -p .claude/tmp
+   mkdir -p .claude/tmp && { [ -f .claude/tmp/.gitignore ] || echo '*' > .claude/tmp/.gitignore; }
    ```
 
 2. Run Codex CLI in non-interactive, read-only mode:

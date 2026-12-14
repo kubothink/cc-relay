@@ -31,6 +31,8 @@ HASH=$(printf '%s' "$STATE" | shasum -a 256 | cut -d' ' -f1)
 
 TMP_DIR=".claude/tmp"
 mkdir -p "$TMP_DIR"
+# Hide the whole directory from Git without touching the project's .gitignore.
+[ -f "$TMP_DIR/.gitignore" ] || echo '*' >"$TMP_DIR/.gitignore"
 LAST_FILE="$TMP_DIR/review_gate_last_allow"
 # Same changes already passed review (e.g. a question-only turn): skip.
 [ -f "$LAST_FILE" ] && [ "$(cat "$LAST_FILE")" = "$HASH" ] && exit 0

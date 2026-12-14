@@ -34,13 +34,7 @@ Running long-lived CLI sub-agents over MCP can cause timeouts, hanging processes
    /plugin install cc-relay@cc-relay
    ```
 
-2. Ignore temporary relay logs in each project where you use it:
-
-   ```bash
-   echo ".claude/tmp/" >> .gitignore
-   ```
-
-3. Start `claude` and ask an architectural, debugging, or review question. `cc-relay` automatically prompts Claude Code to consult a read-only sub-agent before modifying code.
+2. Start `claude` and ask an architectural, debugging, or review question. `cc-relay` automatically prompts Claude Code to consult a read-only sub-agent before modifying code.
 
 ## How It Works
 
@@ -75,6 +69,8 @@ Behavior:
 - **Never loops:** after a block, the follow-up stop in the same cycle is not reviewed again. The fixed changes are reviewed at the end of the next turn.
 - **Fails open:** if Codex times out, errors, or answers in an unexpected format, the turn ends normally with a warning. The gate trades strictness for never getting stuck.
 - Answers and logs are written to `.claude/tmp/review_gate_<timestamp>.{md,log}`.
+
+`.claude/tmp/` is created with its own `.gitignore` (containing `*`), so relay and gate output never shows up in `git status`. Your project's `.gitignore` is left untouched.
 
 ## Local Development
 
