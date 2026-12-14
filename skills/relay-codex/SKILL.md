@@ -10,7 +10,7 @@ Use this skill to obtain an independent technical audit or alternative implement
 ## Guardrails
 
 1. **Strict Read-Only:** Always pass `--sandbox read-only` to `codex exec`. Only the parent agent modifies repository files.
-2. **Context Isolation:** Redirect raw output to `.claude/tmp/relay_codex_<timestamp>.md` and extract only key takeaways.
+2. **Context Isolation:** Save only Codex's final answer to `.claude/tmp/relay_codex_<timestamp>.md` via `--output-last-message`. The raw session log (prompt echo, tool calls, warnings) goes to a separate `.log` file that you read only when the run fails.
 
 ## Execution Steps
 
@@ -24,8 +24,10 @@ Use this skill to obtain an independent technical audit or alternative implement
 
    ```bash
    OUT_FILE=".claude/tmp/relay_codex_$(date +%Y%m%d_%H%M%S).md"
-   codex exec --sandbox read-only "<CONCISE_PROMPT_WITH_TARGET_FILES_AND_QUESTIONS>" > "$OUT_FILE" 2>&1
-   echo "Saved to $OUT_FILE"
+   LOG_FILE="${OUT_FILE%.md}.log"
+   codex exec --sandbox read-only --output-last-message "$OUT_FILE" \
+     "<CONCISE_PROMPT_WITH_TARGET_FILES_AND_QUESTIONS>" > "$LOG_FILE" 2>&1 </dev/null
+   echo "exit=$? answer=$OUT_FILE log=$LOG_FILE"
    ```
 
-3. Read `$OUT_FILE`, compare Codex's analysis with your own, and resolve any discrepancies before applying changes.
+3. Read `$OUT_FILE`, compare Codex's analysis with your own, and resolve any discrepancies before applying changes. If the exit code is non-zero or `$OUT_FILE` is missing or empty, read the last lines of `$LOG_FILE` to find the error instead.
