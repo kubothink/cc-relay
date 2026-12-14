@@ -9,7 +9,7 @@ if echo "$PROMPT" | grep -iqE "architect|design|review|debug|refactor|second opi
 {
   "hookSpecificOutput": {
     "hookEventName": "UserPromptSubmit",
-    "additionalContext": "[cc-relay] This task benefits from multi-agent verification. Do not rely solely on a single perspective. Use the `relay-codex` skill (for logic/code audit) or `relay-claude` skill (for isolated codebase exploration) in read-only mode, inspect the output saved in `.claude/tmp/`, and synthesize the final plan before editing any files."
+    "additionalContext": "[cc-relay] This task benefits from multi-agent verification. Do not rely solely on a single perspective. Use the `cc-relay:relay-codex` skill (for logic/code audit) or `cc-relay:relay-claude` skill (for isolated codebase exploration) in read-only mode, inspect the output saved in `.claude/tmp/`, and synthesize the final plan before editing any files."
   }
 }
 EOF

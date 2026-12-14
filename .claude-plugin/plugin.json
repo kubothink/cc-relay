@@ -1,0 +1,10 @@
+{
+  "name": "cc-relay",
+  "version": "0.1.0",
+  "description": "Relay subtasks from Claude Code to read-only sub-agents (Codex CLI, isolated Claude Code) with context isolation.",
+  "author": {
+    "name": "kubothink"
+  },
+  "license": "MIT",
+  "keywords": ["codex", "sub-agent", "second-opinion", "read-only", "hooks", "skills"]
+}

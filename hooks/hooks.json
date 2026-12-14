@@ -1,0 +1,15 @@
+{
+  "description": "Inject a cc-relay hint on architecture, debugging, and review prompts",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/relay-hint.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
