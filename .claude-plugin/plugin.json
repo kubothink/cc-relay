@@ -1,6 +1,6 @@
 {
   "name": "cc-relay",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Relay subtasks from Claude Code to read-only sub-agents (Codex CLI, isolated Claude Code) with context isolation.",
   "author": {
     "name": "kubothink"

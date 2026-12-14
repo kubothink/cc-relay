@@ -8,6 +8,7 @@
 #
 # Opt-in:   CC_RELAY_REVIEW_GATE=1
 # Timeout:  CC_RELAY_REVIEW_TIMEOUT=<seconds>  (default 180)
+# Cleanup:  CC_RELAY_TMP_RETENTION_DAYS=<days>  (default 7)
 set -uo pipefail
 
 [ "${CC_RELAY_REVIEW_GATE:-0}" = "1" ] || exit 0
@@ -20,6 +21,9 @@ CWD=$(echo "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)
 [ -n "$CWD" ] && cd "$CWD" 2>/dev/null
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 command -v codex >/dev/null 2>&1 || exit 0
+# Work from the repository root, even if the session sits in a subdirectory,
+# so the whole repository is reviewed and .claude/tmp lives in one place.
+cd "$(git rev-parse --show-toplevel)" || exit 0
 
 # Fingerprint of the uncommitted state (tracked diff + untracked file contents).
 # .claude/tmp holds this gate's own logs, so it must not count as a change.
@@ -33,6 +37,9 @@ TMP_DIR=".claude/tmp"
 mkdir -p "$TMP_DIR"
 # Hide the whole directory from Git without touching the project's .gitignore.
 [ -f "$TMP_DIR/.gitignore" ] || echo '*' >"$TMP_DIR/.gitignore"
+# Delete relay and gate output older than the retention period.
+find "$TMP_DIR" -maxdepth 1 -type f \( -name 'review_gate_2*' -o -name 'relay_*' \) \
+  -mtime +"${CC_RELAY_TMP_RETENTION_DAYS:-7}" -delete 2>/dev/null
 LAST_FILE="$TMP_DIR/review_gate_last_allow"
 # Same changes already passed review (e.g. a question-only turn): skip.
 [ -f "$LAST_FILE" ] && [ "$(cat "$LAST_FILE")" = "$HASH" ] && exit 0

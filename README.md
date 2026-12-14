@@ -64,15 +64,17 @@ Enable it in `~/.claude/settings.json` (or a project's `.claude/settings.json`):
 |---|---|---|
 | `CC_RELAY_REVIEW_GATE` | `0` | Set to `1` to turn the gate on |
 | `CC_RELAY_REVIEW_TIMEOUT` | `180` | Seconds to wait for Codex (keep it under 900, the hook's own limit) |
+| `CC_RELAY_TMP_RETENTION_DAYS` | `7` | Relay and gate output older than this many days is deleted from `.claude/tmp/` |
 
 Behavior:
 
+- **Reviews the whole repository:** the gate moves to the repository root first, so it audits every uncommitted change even if the session is in a subdirectory.
 - **Skips** when the directory is not a git repository, there are no uncommitted changes, or the same changes already passed review (question-only turns cost nothing).
 - **Never loops:** after a block, the follow-up stop in the same cycle is not reviewed again. The fixed changes are reviewed at the end of the next turn.
 - **Fails open:** if Codex times out, errors, or answers in an unexpected format, the turn ends normally with a warning. The gate trades strictness for never getting stuck.
 - Answers and logs are written to `.claude/tmp/review_gate_<timestamp>.{md,log}`.
 
-`.claude/tmp/` is created with its own `.gitignore` (containing `*`), so relay and gate output never shows up in `git status`. Your project's `.gitignore` is left untouched.
+Relay skills and the gate write to `.claude/tmp/` at the repository root. The directory is created with its own `.gitignore` (containing `*`), so its output never shows up in `git status` and your project's `.gitignore` is left untouched. Files older than `CC_RELAY_TMP_RETENTION_DAYS` (default 7) are deleted automatically whenever a skill or the gate runs.
 
 ## Local Development
 
