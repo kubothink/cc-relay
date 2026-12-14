@@ -1,5 +1,7 @@
 # cc-relay
 
+English | [日本語](README.ja.md)
+
 Lightweight, zero-dependency **Claude Code** hooks and skills to relay subtasks to read-only sub-agents (**OpenAI Codex CLI**, isolated **Claude Code** instances, and other CLIs) with strict context isolation.
 
 No background MCP servers. No heavy orchestration frameworks. Just install the Claude Code plugin.
