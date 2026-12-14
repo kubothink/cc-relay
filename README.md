@@ -49,6 +49,33 @@ Running long-lived CLI sub-agents over MCP can cause timeouts, hanging processes
 3. **Isolated Execution:** Claude Code invokes the `cc-relay:relay-codex` or `cc-relay:relay-claude` skill, running the sub-agent non-interactively and saving output to `.claude/tmp/`.
 4. **Synthesis:** The parent Claude Code reads the summary, reconciles differing viewpoints, and applies verified changes.
 
+## Review Gate (opt-in)
+
+The relay hint only *suggests* a second opinion. The review gate *enforces* one: a `Stop` hook asks Codex (read-only) to audit your uncommitted changes every time Claude tries to end a turn. If Codex answers `BLOCK`, the turn does not end and Claude receives the findings to verify and fix.
+
+Enable it in `~/.claude/settings.json` (or a project's `.claude/settings.json`):
+
+```json
+{
+  "env": {
+    "CC_RELAY_REVIEW_GATE": "1",
+    "CC_RELAY_REVIEW_TIMEOUT": "180"
+  }
+}
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CC_RELAY_REVIEW_GATE` | `0` | Set to `1` to turn the gate on |
+| `CC_RELAY_REVIEW_TIMEOUT` | `180` | Seconds to wait for Codex (keep it under 900, the hook's own limit) |
+
+Behavior:
+
+- **Skips** when the directory is not a git repository, there are no uncommitted changes, or the same changes already passed review (question-only turns cost nothing).
+- **Never loops:** after a block, the follow-up stop in the same cycle is not reviewed again. The fixed changes are reviewed at the end of the next turn.
+- **Fails open:** if Codex times out, errors, or answers in an unexpected format, the turn ends normally with a warning. The gate trades strictness for never getting stuck.
+- Answers and logs are written to `.claude/tmp/review_gate_<timestamp>.{md,log}`.
+
 ## Local Development
 
 Load the plugin straight from a working copy, without installing it:

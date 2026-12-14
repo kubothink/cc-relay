@@ -1,5 +1,5 @@
 {
-  "description": "Inject a cc-relay hint on architecture, debugging, and review prompts",
+  "description": "cc-relay: relay hint on design/debug/review prompts, and an opt-in Codex review gate on Stop",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -7,6 +7,17 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/relay-hint.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/review-gate.sh\"",
+            "timeout": 900
           }
         ]
       }
