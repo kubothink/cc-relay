@@ -2,7 +2,11 @@
 
 English | [日本語](README.ja.md)
 
-Lightweight, minimal-dependency **Claude Code** hooks and skills to relay subtasks to read-only sub-agents (**OpenAI Codex CLI**, isolated **Claude Code** instances, and other CLIs) with strict context isolation.
+Lightweight, minimal-dependency **Claude Code** hooks and skills for handing work between agents, while keeping each agent's context small:
+
+- **Relay:** hand a subtask to a read-only sub-agent (**OpenAI Codex CLI** or an isolated **Claude Code** instance) and get back only its answer.
+- **Review gate (opt-in):** have Codex audit your changes before Claude ends a turn.
+- **Conductor (experimental):** talk to one Claude Code session that delegates to a worker session in each project and tracks them in a ledger.
 
 No background MCP servers. No heavy orchestration frameworks. Just install the Claude Code plugin.
 
