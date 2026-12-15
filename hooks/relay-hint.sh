@@ -3,6 +3,13 @@ set -euo pipefail
 
 INPUT=$(cat)
 PROMPT=$(echo "$INPUT" | jq -r '.prompt // empty' 2>/dev/null || echo "$INPUT")
+CWD=$(echo "$INPUT" | jq -r '.cwd // empty' 2>/dev/null || true)
+
+# A conductor folder (set up by the conductor-init skill) delegates code work to
+# worker sessions, so it must not be told to relay reviews itself.
+if [ -n "$CWD" ] && [ -e "$CWD/.cc-relay-conductor" ]; then
+  exit 0
+fi
 
 # English keywords must start at a word boundary so that "preview" or "redesign"
 # do not match, while suffixes such as "reviewing" or "architecture" still do.

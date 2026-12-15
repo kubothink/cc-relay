@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "cc-relay: read-only sub-agent relay for Claude Code.",
-    "version": "0.2.2"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "cc-relay",
       "description": "Relay subtasks from Claude Code to read-only sub-agents (Codex CLI, isolated Claude Code) with context isolation.",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "author": {
         "name": "kubothink"
       },

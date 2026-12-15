@@ -1,5 +1,5 @@
 {
-  "description": "cc-relay: relay hint on design/debug/review prompts, and an opt-in Codex review gate on Stop",
+  "description": "cc-relay: relay hint on design/debug/review prompts (quiet in conductor folders), and an opt-in Codex review gate on Stop",
   "hooks": {
     "UserPromptSubmit": [
       {

@@ -76,6 +76,29 @@ Behavior:
 
 Relay skills and the gate write to `.claude/tmp/` at the repository root. The directory is created with its own `.gitignore` (containing `*`), so its output never shows up in `git status` and your project's `.gitignore` is left untouched. Files older than `CC_RELAY_TMP_RETENTION_DAYS` (default 7) are deleted automatically whenever a skill or the gate runs.
 
+## Conductor (experimental)
+
+The relay and the review gate work inside one project. The conductor works one level up: you talk to a single Claude Code session, and it delegates to one **worker** session per project, keeping track of them in a ledger. Its own context stays small because it only ever sees the workers' short reports, never code.
+
+```text
+You ──▶ Conductor (ledger.md) ──▶ Worker: project A ──▶ relay skills, review gate
+                               └─▶ Worker: project B ──▶ relay skills, review gate
+```
+
+Set up a conductor folder (default `~/conductor`) from any Claude Code session:
+
+```text
+/cc-relay:conductor-init ~/conductor
+```
+
+This creates `CLAUDE.md` (the conductor's rules) and `ledger.md` (the ledger) in Japanese or English, depending on the language you use. Existing files are kept. Then open a new session in that folder; it is the conductor.
+
+- **Requires the Claude desktop app (Code tab).** The conductor starts and checks workers with the app's session tools (`start_session`, `get_session`, `get_usage`) and messages them with `SendMessage`. From the CLI alone it cannot start workers.
+- **A new worker can only be started in a turn you typed to the conductor.** In a turn started by a worker's report, the app refuses to start a session in another folder; the conductor then asks you to continue.
+- **Workers report in a fixed format** (status, summary, evidence, changes, open issues, decision needed). In a trial, one read-only request added about 3k tokens to the conductor's context.
+- **Switch conductor sessions at a good break.** The conductor writes everything to the ledger and asks you to open a new session, but only while no worker is in progress.
+- The relay hint is disabled in the conductor folder (marked by `.cc-relay-conductor`), because the conductor never reviews code itself.
+
 ## Local Development
 
 Load the plugin straight from a working copy, without installing it:
