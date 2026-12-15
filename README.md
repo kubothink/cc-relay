@@ -49,6 +49,8 @@ Running long-lived CLI sub-agents over MCP can cause timeouts, hanging processes
 
 The relay hint only *suggests* a second opinion. The review gate *enforces* one: a `Stop` hook asks Codex (read-only) to audit your uncommitted changes every time Claude tries to end a turn. If Codex answers `BLOCK`, the turn does not end and Claude receives the findings to verify and fix.
 
+> **Your code is sent to OpenAI.** With the gate on, Codex reads your uncommitted changes and the files around them on every review, and that content is sent to OpenAI's models under your Codex account. The `cc-relay:relay-codex` skill does the same whenever it is used. Check that this is allowed for the code you work on (for example, your employer's policy) before enabling the gate.
+
 Enable it in `~/.claude/settings.json` (or a project's `.claude/settings.json`):
 
 ```json
